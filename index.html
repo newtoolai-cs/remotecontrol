@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Choose Your Key</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow: hidden;
+    height: 100dvh;
+    width: 100vw;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    transform: scale(0.95);
+  }
+
+  .page.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+  /* Page backgrounds - vivid neon/gradient */
+  .page-0 {
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    background-size: 400% 400%;
+    animation: gradShift 8s ease infinite;
+  }
+  .page-1 {
+    background: linear-gradient(135deg, #ff006e, #8338ec, #3a86ff);
+    background-size: 400% 400%;
+    animation: gradShift 6s ease infinite;
+  }
+  .page-2 {
+    background: linear-gradient(135deg, #00f5d4, #00bbf9, #9b5de5, #f15bb5);
+    background-size: 400% 400%;
+    animation: gradShift 7s ease infinite;
+  }
+  .page-3 {
+    background: linear-gradient(135deg, #f72585, #b5179e, #7209b7, #560bad, #480ca8);
+    background-size: 400% 400%;
+    animation: gradShift 5s ease infinite;
+  }
+  .page-4 {
+    background: linear-gradient(135deg, #073b4c, #118ab2, #06d6a0, #ffd166, #ef476f);
+    background-size: 400% 400%;
+    animation: gradShift 9s ease infinite;
+  }
+  .page-5 {
+    background: linear-gradient(135deg, #0d1b2a, #1b263b, #415a77, #778da9, #e0e1dd);
+    background-size: 400% 400%;
+    animation: gradShift 10s ease infinite;
+  }
+
+  @keyframes gradShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Neon glow overlay */
+  .page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(255,255,255,0.04) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .page-title {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 32px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    text-shadow: 0 0 30px rgba(255,255,255,0.2);
+  }
+
+  .page-counter {
+    position: absolute;
+    top: 54px;
+    right: 24px;
+    color: rgba(255,255,255,0.4);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .status-bar {
+    position: absolute;
+    top: 12px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: rgba(255,255,255,0.5);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .buttons-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .action-btn {
+    position: relative;
+    width: 100%;
+    padding: 18px 20px;
+    border: none;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.1);
+    text-align: left;
+    overflow: hidden;
+  }
+
+  .action-btn:active {
+    transform: scale(0.97);
+  }
+
+  .action-btn:hover {
+    background: rgba(255,255,255,0.18);
+    border-color: rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  }
+
+  .action-btn .icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .action-btn:nth-child(1) .icon { background: linear-gradient(135deg, #667eea, #764ba2); }
+  .action-btn:nth-child(2) .icon { background: linear-gradient(135deg, #f093fb, #f5576c); }
+  .action-btn:nth-child(3) .icon { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+  .action-btn:nth-child(4) .icon { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+
+  .btn-text { flex: 1; }
+
+  .btn-arrow {
+    opacity: 0.4;
+    font-size: 18px;
+    transition: opacity 0.3s;
+  }
+
+  .action-btn:hover .btn-arrow { opacity: 0.7; }
+
+  /* Checkmark overlay */
+  .check-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .check-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .check-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #00c853;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 60px rgba(0,200,83,0.5);
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .check-circle svg {
+    width: 50px;
+    height: 50px;
+    stroke: #fff;
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .check-circle svg path {
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    animation: drawCheck 0.4s 0.2s ease forwards;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes drawCheck {
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+    overflow: hidden;
+  }
+
+  /* Navigation dots */
+  .nav-dots {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+  }
+
+  .nav-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    padding: 0;
+  }
+
+  .nav-dot.active {
+    background: #fff;
+    width: 24px;
+    border-radius: 4px;
+  }
+
+  .swipe-hint {
+    position: absolute;
+    bottom: 64px;
+    color: rgba(255,255,255,0.3);
+    font-size: 12px;
+    animation: fadeInOut 3s ease infinite;
+  }
+
+  @keyframes fadeInOut {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 6 Pages -->
+  <div class="page page-0 active" data-page="0">
+    <div class="status-bar"><span id="time0"></span><span>100%</span></div>
+    <div class="page-counter">1 / 6</div>
+    <h1 class="page-title">Choose Your Key</h1>
+    <div class="buttons-grid">
+      <button class="action-btn" onclick="handleClick(this, 0)">
+        <div class="icon">&#128241;</div>
+        <div class="btn-text">Remote Phone Control</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 0)">
+        <div class="icon">&#128736;</div>
+        <div class="btn-text">Remote Help & Support</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 0)">
+        <div class="icon">&#128187;</div>
+        <div class="btn-text">Control Phone from PC</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 0)">
+        <div class="icon">&#128250;</div>
+        <div class="btn-text">Phone Screen Sharing</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+    </div>
+    <div class="nav-dots">
+      <button class="nav-dot active" onclick="goToPage(0)"></button>
+      <button class="nav-dot" onclick="goToPage(1)"></button>
+      <button class="nav-dot" onclick="goToPage(2)"></button>
+      <button class="nav-dot" onclick="goToPage(3)"></button>
+      <button class="nav-dot" onclick="goToPage(4)"></button>
+      <button class="nav-dot" onclick="goToPage(5)"></button>
+    </div>
+    <div class="swipe-hint">Swipe to explore</div>
+  </div>
+
+  <div class="page page-1" data-page="1">
+    <div class="status-bar"><span id="time1"></span><span>100%</span></div>
+    <div class="page-counter">2 / 6</div>
+    <h1 class="page-title">Choose Your Key</h1>
+    <div class="buttons-grid">
+      <button class="action-btn" onclick="handleClick(this, 1)">
+        <div class="icon">&#128241;</div>
+        <div class="btn-text">Remote Phone Control</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 1)">
+        <div class="icon">&#128736;</div>
+        <div class="btn-text">Remote Help & Support</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 1)">
+        <div class="icon">&#128187;</div>
+        <div class="btn-text">Control Phone from PC</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 1)">
+        <div class="icon">&#128250;</div>
+        <div class="btn-text">Phone Screen Sharing</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+    </div>
+    <div class="nav-dots">
+      <button class="nav-dot" onclick="goToPage(0)"></button>
+      <button class="nav-dot active" onclick="goToPage(1)"></button>
+      <button class="nav-dot" onclick="goToPage(2)"></button>
+      <button class="nav-dot" onclick="goToPage(3)"></button>
+      <button class="nav-dot" onclick="goToPage(4)"></button>
+      <button class="nav-dot" onclick="goToPage(5)"></button>
+    </div>
+    <div class="swipe-hint">Swipe to explore</div>
+  </div>
+
+  <div class="page page-2" data-page="2">
+    <div class="status-bar"><span id="time2"></span><span>100%</span></div>
+    <div class="page-counter">3 / 6</div>
+    <h1 class="page-title">Choose Your Key</h1>
+    <div class="buttons-grid">
+      <button class="action-btn" onclick="handleClick(this, 2)">
+        <div class="icon">&#128241;</div>
+        <div class="btn-text">Remote Phone Control</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 2)">
+        <div class="icon">&#128736;</div>
+        <div class="btn-text">Remote Help & Support</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 2)">
+        <div class="icon">&#128187;</div>
+        <div class="btn-text">Control Phone from PC</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 2)">
+        <div class="icon">&#128250;</div>
+        <div class="btn-text">Phone Screen Sharing</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+    </div>
+    <div class="nav-dots">
+      <button class="nav-dot" onclick="goToPage(0)"></button>
+      <button class="nav-dot" onclick="goToPage(1)"></button>
+      <button class="nav-dot active" onclick="goToPage(2)"></button>
+      <button class="nav-dot" onclick="goToPage(3)"></button>
+      <button class="nav-dot" onclick="goToPage(4)"></button>
+      <button class="nav-dot" onclick="goToPage(5)"></button>
+    </div>
+    <div class="swipe-hint">Swipe to explore</div>
+  </div>
+
+  <div class="page page-3" data-page="3">
+    <div class="status-bar"><span id="time3"></span><span>100%</span></div>
+    <div class="page-counter">4 / 6</div>
+    <h1 class="page-title">Choose Your Key</h1>
+    <div class="buttons-grid">
+      <button class="action-btn" onclick="handleClick(this, 3)">
+        <div class="icon">&#128241;</div>
+        <div class="btn-text">Remote Phone Control</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 3)">
+        <div class="icon">&#128736;</div>
+        <div class="btn-text">Remote Help & Support</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 3)">
+        <div class="icon">&#128187;</div>
+        <div class="btn-text">Control Phone from PC</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 3)">
+        <div class="icon">&#128250;</div>
+        <div class="btn-text">Phone Screen Sharing</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+    </div>
+    <div class="nav-dots">
+      <button class="nav-dot" onclick="goToPage(0)"></button>
+      <button class="nav-dot" onclick="goToPage(1)"></button>
+      <button class="nav-dot" onclick="goToPage(2)"></button>
+      <button class="nav-dot active" onclick="goToPage(3)"></button>
+      <button class="nav-dot" onclick="goToPage(4)"></button>
+      <button class="nav-dot" onclick="goToPage(5)"></button>
+    </div>
+    <div class="swipe-hint">Swipe to explore</div>
+  </div>
+
+  <div class="page page-4" data-page="4">
+    <div class="status-bar"><span id="time4"></span><span>100%</span></div>
+    <div class="page-counter">5 / 6</div>
+    <h1 class="page-title">Choose Your Key</h1>
+    <div class="buttons-grid">
+      <button class="action-btn" onclick="handleClick(this, 4)">
+        <div class="icon">&#128241;</div>
+        <div class="btn-text">Remote Phone Control</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 4)">
+        <div class="icon">&#128736;</div>
+        <div class="btn-text">Remote Help & Support</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 4)">
+        <div class="icon">&#128187;</div>
+        <div class="btn-text">Control Phone from PC</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 4)">
+        <div class="icon">&#128250;</div>
+        <div class="btn-text">Phone Screen Sharing</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+    </div>
+    <div class="nav-dots">
+      <button class="nav-dot" onclick="goToPage(0)"></button>
+      <button class="nav-dot" onclick="goToPage(1)"></button>
+      <button class="nav-dot" onclick="goToPage(2)"></button>
+      <button class="nav-dot" onclick="goToPage(3)"></button>
+      <button class="nav-dot active" onclick="goToPage(4)"></button>
+      <button class="nav-dot" onclick="goToPage(5)"></button>
+    </div>
+    <div class="swipe-hint">Swipe to explore</div>
+  </div>
+
+  <div class="page page-5" data-page="5">
+    <div class="status-bar"><span id="time5"></span><span>100%</span></div>
+    <div class="page-counter">6 / 6</div>
+    <h1 class="page-title">Choose Your Key</h1>
+    <div class="buttons-grid">
+      <button class="action-btn" onclick="handleClick(this, 5)">
+        <div class="icon">&#128241;</div>
+        <div class="btn-text">Remote Phone Control</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 5)">
+        <div class="icon">&#128736;</div>
+        <div class="btn-text">Remote Help & Support</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 5)">
+        <div class="icon">&#128187;</div>
+        <div class="btn-text">Control Phone from PC</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+      <button class="action-btn" onclick="handleClick(this, 5)">
+        <div class="icon">&#128250;</div>
+        <div class="btn-text">Phone Screen Sharing</div>
+        <span class="btn-arrow">&#8250;</span>
+      </button>
+    </div>
+    <div class="nav-dots">
+      <button class="nav-dot" onclick="goToPage(0)"></button>
+      <button class="nav-dot" onclick="goToPage(1)"></button>
+      <button class="nav-dot" onclick="goToPage(2)"></button>
+      <button class="nav-dot" onclick="goToPage(3)"></button>
+      <button class="nav-dot" onclick="goToPage(4)"></button>
+      <button class="nav-dot active" onclick="goToPage(5)"></button>
+    </div>
+    <div class="swipe-hint">Swipe to explore</div>
+  </div>
+
+  <!-- Checkmark overlay -->
+  <div class="check-overlay" id="checkOverlay">
+    <div class="check-circle">
+      <svg viewBox="0 0 50 50">
+        <path d="M14 27 L22 35 L38 16"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Confetti container -->
+  <div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+  let currentPage = 0;
+  let isAnimating = false;
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  function updateTime() {
+    const now = new Date();
+    const h = now.getHours().toString().padStart(2, '0');
+    const m = now.getMinutes().toString().padStart(2, '0');
+    for (let i = 0; i < 6; i++) {
+      const el = document.getElementById('time' + i);
+      if (el) el.textContent = h + ':' + m;
+    }
+  }
+  updateTime();
+  setInterval(updateTime, 10000);
+
+  function goToPage(n) {
+    if (n === currentPage || isAnimating) return;
+    const pages = document.querySelectorAll('.page');
+    pages[currentPage].classList.remove('active');
+    pages[n].classList.add('active');
+    currentPage = n;
+    document.querySelectorAll('.nav-dots').forEach(dotsContainer => {
+      dotsContainer.querySelectorAll('.nav-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === n);
+      });
+    });
+  }
+
+  // Swipe support
+  document.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      if (dx < 0 && currentPage < 5) goToPage(currentPage + 1);
+      else if (dx > 0 && currentPage > 0) goToPage(currentPage - 1);
+    }
+  }, { passive: true });
+
+  function handleClick(btn, pageIndex) {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    btn.style.background = 'rgba(0, 200, 83, 0.3)';
+    btn.style.borderColor = 'rgba(0, 200, 83, 0.5)';
+
+    const overlay = document.getElementById('checkOverlay');
+    overlay.classList.add('show');
+
+    launchConfetti();
+
+    setTimeout(() => {
+      overlay.classList.remove('show');
+      btn.style.background = '';
+      btn.style.borderColor = '';
+
+      setTimeout(() => {
+        if (currentPage < 5) {
+          goToPage(currentPage + 1);
+        } else {
+          goToPage(0);
+        }
+        isAnimating = false;
+      }, 200);
+    }, 1400);
+  }
+
+  function launchConfetti() {
+    const container = document.getElementById('confettiContainer');
+    const colors = ['#ff006e', '#ffbe0b', '#fb5607', '#8338ec', '#3a86ff', '#00f5d4', '#ff595e', '#1982c4', '#ff00ff', '#00ff88', '#ffe600', '#ff4444'];
+    const count = 200;
+
+    // Burst from center
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('div');
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const size = 6 + Math.random() * 14;
+      const shape = Math.random();
+      const angle = Math.random() * Math.PI * 2;
+      const velocity = 300 + Math.random() * 700;
+      const destX = Math.cos(angle) * velocity;
+      const destY = Math.sin(angle) * velocity - 200;
+      const rotation = Math.random() * 1440 - 720;
+      const delay = Math.random() * 0.4;
+      const duration = 1.2 + Math.random() * 1.8;
+
+      piece.style.cssText = `
+        position: absolute;
+        left: ${cx}px;
+        top: ${cy}px;
+        width: ${shape > 0.66 ? size * 0.35 : size}px;
+        height: ${shape > 0.66 ? size * 2 : shape > 0.33 ? size : size * 0.6}px;
+        background: ${color};
+        border-radius: ${shape < 0.33 ? '50%' : '3px'};
+        opacity: 1;
+        pointer-events: none;
+        z-index: 9999;
+        box-shadow: 0 0 6px ${color};
+        animation: confettiBurst${i} ${duration}s ${delay}s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      `;
+
+      const keyframes = `
+        @keyframes confettiBurst${i} {
+          0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+          70% { opacity: 1; }
+          100% { transform: translate(${destX}px, ${destY + 400}px) rotate(${rotation}deg) scale(0.3); opacity: 0; }
+        }
+      `;
+      const s = document.createElement('style');
+      s.textContent = keyframes;
+      document.head.appendChild(s);
+
+      container.appendChild(piece);
+      setTimeout(() => { piece.remove(); s.remove(); }, (duration + delay) * 1000 + 100);
+    }
+
+    // Second wave - rain from top across full width
+    setTimeout(() => {
+      for (let i = 0; i < 100; i++) {
+        const piece = document.createElement('div');
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const size = 5 + Math.random() * 12;
+        const shape = Math.random();
+        const x = Math.random() * 100;
+        const drift = (Math.random() - 0.5) * 200;
+        const delay = Math.random() * 0.6;
+        const duration = 1.5 + Math.random() * 2;
+        const rot = Math.random() * 1080 - 540;
+        const idx = count + i;
+
+        piece.style.cssText = `
+          position: absolute;
+          left: ${x}%;
+          top: -20px;
+          width: ${shape > 0.5 ? size * 0.3 : size}px;
+          height: ${shape > 0.5 ? size * 1.8 : size}px;
+          background: ${color};
+          border-radius: ${shape < 0.3 ? '50%' : '2px'};
+          opacity: 1;
+          pointer-events: none;
+          z-index: 9999;
+          animation: confettiRain${idx} ${duration}s ${delay}s ease-in forwards;
+        `;
+
+        const keyframes = `
+          @keyframes confettiRain${idx} {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(${window.innerHeight + 100}px) translateX(${drift}px) rotate(${rot}deg); opacity: 0.6; }
+          }
+        `;
+        const s = document.createElement('style');
+        s.textContent = keyframes;
+        document.head.appendChild(s);
+
+        container.appendChild(piece);
+        setTimeout(() => { piece.remove(); s.remove(); }, (duration + delay) * 1000 + 100);
+      }
+    }, 200);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' && currentPage < 5) goToPage(currentPage + 1);
+    if (e.key === 'ArrowLeft' && currentPage > 0) goToPage(currentPage - 1);
+  });
+</script>
+</body>
+</html>
